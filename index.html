@@ -1,0 +1,435 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Operational GenAI Profit Model V6</title>
+    <!-- Load Tailwind CSS for modern, responsive styling -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        'otb-red': '#E30613',
+                        'otb-dark': '#1F2937',
+                    },
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    },
+                }
+            }
+        }
+    </script>
+    <style>
+        .card-shadow {
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+        }
+        /* Style to hide the default number input controls */
+        input[type="number"] {
+            -moz-appearance: textfield;
+        }
+        input[type="number"]::-webkit-outer-spin-button,
+        input[type="number"]::-webkit-inner-spin-button {
+            -webkit-appearance: none;
+            margin: 0;
+        }
+
+        /* Styling for the Veo 3 Toggle Switch */
+        .toggle-switch {
+            @apply relative inline-block w-10 mr-2 align-middle select-none transition duration-200 ease-in;
+        }
+        .toggle-checkbox {
+            @apply hidden;
+        }
+        .toggle-label {
+            @apply block overflow-hidden cursor-pointer rounded-full bg-gray-300 h-6;
+        }
+        .toggle-label:before {
+            content: "";
+            @apply absolute block w-6 h-6 rounded-full bg-white border-4 appearance-none cursor-pointer right-4 transition duration-200 ease-in;
+        }
+        .toggle-checkbox:checked + .toggle-label {
+            @apply bg-purple-600;
+        }
+        .toggle-checkbox:checked + .toggle-label:before {
+            @apply right-0 border-purple-600;
+        }
+
+        /* PRINT STYLES: Hide inputs and interactive elements when printing */
+        @media print {
+            .no-print {
+                display: none !important;
+            }
+            body {
+                background-color: white !important;
+                margin: 0;
+                padding: 0;
+            }
+            .card-shadow {
+                box-shadow: none !important;
+                width: 100% !important;
+                max-width: 100% !important;
+            }
+            header, footer, main section {
+                padding: 10px;
+                margin: 0;
+            }
+            /* Show relevant labels/values for print report */
+            .input-label-container {
+                display: flex;
+                justify-content: space-between;
+                padding: 4px 0;
+                border-bottom: 1px dashed #ddd;
+            }
+            .input-label-container label, .input-label-container span {
+                font-size: 14px;
+            }
+        }
+    </style>
+</head>
+<body class="bg-gray-50 flex items-center justify-center min-h-screen p-4 font-sans">
+
+    <div class="w-full max-w-xl bg-white rounded-xl overflow-hidden card-shadow">
+        <header class="bg-otb-dark p-6 text-white">
+            <h1 class="text-2xl font-bold">Operational & Financial GenAI Model</h1>
+            <p class="text-sm opacity-80 mt-1">Dynamic Cost Simulation vs. Revenue Uplift (Pilot Program)</p>
+        </header>
+
+        <main class="p-6 space-y-8">
+            <!-- Section Financial Data -->
+            <section class="space-y-4 border-b pb-4">
+                <h2 class="text-xl font-semibold text-otb-dark">1. Financial Context & Uplift</h2>
+
+                <!-- Annual Revenue Input -->
+                <div class="input-label-container">
+                    <label for="annualRevenue" class="block text-sm font-medium text-gray-700 no-print">Total Annual Revenue (Scope)</label>
+                    <div class="mt-1 relative rounded-md shadow-sm no-print">
+                        <input type="number" id="annualRevenue" value="50000000" min="0" step="1000000"
+                            class="input-format block w-full rounded-md border-gray-300 pl-3 pr-12 py-2 focus:ring-otb-red focus:border-otb-red sm:text-sm border"
+                            placeholder="50000000">
+                        <div class="absolute inset-y-0 right-0 flex items-center pr-3 pointer-events-none">
+                            <span class="text-gray-500 sm:text-sm">$</span>
+                        </div>
+                    </div>
+                    <p class="text-xs text-gray-500 mt-1">Value: <span id="displayAnnualRevenue" class="font-bold text-otb-red">$ 50,000,000</span></p>
+                </div>
+
+                <!-- Uplift Percentage Input -->
+                <div class="input-label-container">
+                    <label for="upliftPercentage" class="block text-sm font-medium text-gray-700 no-print">Estimated Revenue Uplift (%)</label>
+                    <div class="mt-1 relative rounded-md shadow-sm no-print">
+                        <input type="number" id="upliftPercentage" value="11" min="0" max="100" step="0.1"
+                            class="block w-full rounded-md border-gray-300 pl-3 pr-12 py-2 focus:ring-otb-red focus:border-otb-red sm:text-sm border"
+                            placeholder="11.0">
+                        <div class="absolute inset-y-0 right-0 flex items-center pr-3 pointer-events-none">
+                            <span class="text-gray-500 sm:text-sm">%</span>
+                        </div>
+                    </div>
+                    <p class="text-xs text-gray-500 mt-1"><span id="displayUpliftPercentage" class="font-bold text-otb-red">11.00%</span></p>
+                </div>
+
+                <!-- Typical Margins Input -->
+                <div class="input-label-container">
+                    <label for="typicalMargins" class="block text-sm font-medium text-gray-700 no-print">Typical Gross Margin (%)</label>
+                    <div class="mt-1 relative rounded-md shadow-sm no-print">
+                        <input type="number" id="typicalMargins" value="60" min="0" max="100" step="1"
+                            class="block w-full rounded-md border-gray-300 pl-3 pr-12 py-2 focus:ring-otb-red focus:border-otb-red sm:text-sm border"
+                            placeholder="60">
+                        <div class="absolute inset-y-0 right-0 flex items-center pr-3 pointer-events-none">
+                            <span class="text-gray-500 sm:text-sm">%</span>
+                        </div>
+                    </div>
+                    <p class="text-xs text-gray-500 mt-1"><span id="displayTypicalMargins" class="font-bold text-otb-red">60.00%</span></p>
+                </div>
+            </section>
+
+            <!-- Section Operational Cost Variables -->
+            <section class="space-y-6">
+                <h2 class="text-xl font-semibold text-otb-dark">2. Monthly Operational Cost Variables</h2>
+
+                <!-- Other Recurring Costs (NEW) -->
+                <div class="p-3 border rounded-lg bg-gray-100/50">
+                    <h3 class="font-bold text-gray-700 mb-2">Other Recurring Costs (Annual Cost: <span id="annualOtherCosts" class="font-bold text-otb-dark">$ 0</span>)</h3>
+                    <div class="input-label-container">
+                        <label for="otherRecurringCostsMonthly" class="block text-xs font-medium text-gray-700 no-print">Other Monthly Costs (e.g., Hosting, Personnel)</label>
+                        <div class="mt-1 relative rounded-md shadow-sm no-print">
+                            <input type="number" id="otherRecurringCostsMonthly" value="10000" min="0" step="1000"
+                                class="input-format w-full mt-1 rounded-md border p-1 sm:text-sm" placeholder="10000">
+                            <div class="absolute inset-y-0 right-0 flex items-center pr-3 pointer-events-none">
+                                <span class="text-gray-500 sm:text-sm">$</span>
+                            </div>
+                        </div>
+                        <p class="text-xs text-gray-500 mt-1 font-semibold">Monthly Visual: <span id="displayOtherCosts" class="text-gray-700">10,000</span></p>
+                    </div>
+                </div>
+
+
+                <div class="grid grid-cols-2 gap-4">
+                    <!-- VTO Parameters -->
+                    <div class="col-span-2 sm:col-span-1 p-3 border rounded-lg bg-indigo-50/50">
+                        <h3 class="font-bold text-indigo-700 mb-2">VTO (Virtual Try-On) (Annual Cost: <span id="annualVtoCost" class="font-bold text-indigo-700">$ 0</span>)</h3>
+                        <div class="input-label-container">
+                            <label for="vtoCalls" class="block text-xs font-medium text-gray-700 no-print">Calls/Month</label>
+                            <input type="number" id="vtoCalls" value="600000" min="0" step="10000"
+                                class="input-format w-full mt-1 rounded-md border p-1 sm:text-sm no-print">
+                            <p class="text-xs text-gray-500 mt-1 font-semibold">Monthly Calls: <span id="displayVtoCalls" class="text-indigo-700">600,000</span></p>
+                        </div>
+                        <div class="mt-2 input-label-container">
+                            <label for="vtoCostPerCall" class="block text-xs font-medium text-gray-700 no-print">Cost per Image ($)</label>
+                            <input type="number" id="vtoCostPerCall" value="0.12" min="0" step="0.01"
+                                class="w-full mt-1 rounded-md border p-1 sm:text-sm no-print">
+                            <p class="text-xs text-gray-500 mt-1 font-semibold">Cost: <span id="displayVtoCostPerCall" class="text-indigo-700">$ 0.12</span></p>
+                        </div>
+                    </div>
+
+                    <!-- Veo 3 Parameters -->
+                    <div class="col-span-2 sm:col-span-1 p-3 border rounded-lg bg-purple-50/50" id="veo3-container">
+                        <div class="flex justify-between items-center mb-2">
+                            <h3 class="font-bold text-purple-700">Veo 3 (Video Animation) (Annual Cost: <span id="annualVeo3Cost" class="font-bold text-purple-700">$ 0</span>)</h3>
+                            <label for="toggleVeo3" class="toggle-switch no-print">
+                                <input type="checkbox" id="toggleVeo3" checked class="toggle-checkbox" onchange="calculateProfitability()">
+                                <div class="toggle-label"></div>
+                            </label>
+                        </div>
+
+                        <div id="veo3-inputs">
+                            <div class="input-label-container">
+                                <label for="veoVideos" class="block text-xs font-medium text-gray-700 no-print">Animated Videos/Month</label>
+                                <input type="number" id="veoVideos" value="240000" min="0" step="10000"
+                                    class="input-format w-full mt-1 rounded-md border p-1 sm:text-sm no-print">
+                                <p class="text-xs text-gray-500 mt-1 font-semibold">Monthly Videos: <span id="displayVeoVideos" class="text-purple-700">240,000</span></p>
+                            </div>
+                            <div class="mt-2 input-label-container">
+                                <label for="veoCostPerSecond" class="block text-xs font-medium text-gray-700 no-print">Cost per Second ($)</label>
+                                <input type="number" id="veoCostPerSecond" value="0.20" min="0" step="0.01"
+                                    class="w-full mt-1 rounded-md border p-1 sm:text-sm no-print">
+                                <p class="text-xs text-gray-500 mt-1 font-semibold">Cost: <span id="displayVeoCostPerSecond" class="text-purple-700">$ 0.20</span></p>
+                            </div>
+                            <div class="mt-2 input-label-container">
+                                <label for="veoDuration" class="block text-xs font-medium text-gray-700 no-print">Video Duration (Seconds)</label>
+                                <input type="number" id="veoDuration" value="4" min="1" max="60" step="1"
+                                    class="w-full mt-1 rounded-md border p-1 sm:text-sm no-print">
+                                <p class="text-xs text-gray-500 mt-1 font-semibold">Duration: <span id="displayVeoDuration" class="text-purple-700">4 sec</span></p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Total Cost Summary -->
+                <div class="flex justify-between items-center p-3 rounded-lg bg-gray-100 border-t border-gray-300">
+                    <span class="text-sm font-bold text-otb-dark">Estimated Total Annual AI Cost:</span>
+                    <span id="resultTotalCost" class="text-xl font-extrabold text-otb-red">$ 0</span>
+                </div>
+            </section>
+
+            <hr class="border-gray-200">
+
+            <!-- Section Results -->
+            <section class="space-y-4">
+                <h2 class="text-xl font-semibold text-otb-dark">3. Results & Profitability</h2>
+
+                <!-- Uplift Value -->
+                <div class="flex justify-between items-center p-3 bg-green-50 rounded-lg">
+                    <span class="text-sm font-medium text-gray-700">Generated Uplift Value (Gross Revenue)</span>
+                    <span id="resultUplift" class="text-lg font-bold text-green-600">$ 0</span>
+                </div>
+
+                <!-- ROI -->
+                <div class="flex justify-between items-center p-3 bg-blue-50 rounded-lg">
+                    <span class="text-sm font-medium text-gray-700">Return on Investment (ROI)</span>
+                    <span id="resultROI" class="text-lg font-bold text-blue-600">0.00%</span>
+                </div>
+
+                <!-- Break Even (Adjusted for Margins) -->
+                <div class="flex justify-between items-center p-3 bg-yellow-50 rounded-lg">
+                    <span class="text-sm font-medium text-gray-700">Minimum Uplift Required (Break Even)</span>
+                    <span id="resultBreakEven" class="text-lg font-bold text-yellow-600">0.00%</span>
+                </div>
+
+                <!-- Net Income -->
+                <div class="flex justify-between items-center p-4 bg-indigo-50 rounded-lg">
+                    <span class="text-md font-bold text-gray-800">Total Net Profit (Uplift Gross Profit - Total Cost)</span>
+                    <span id="resultNetProfit" class="text-2xl font-extrabold text-indigo-600">$ 0</span>
+                </div>
+            </section>
+        </main>
+
+        <footer class="bg-otb-dark p-3 text-center flex justify-between items-center no-print">
+            <p id="resultNewRevenue" class="text-sm text-white opacity-80 font-medium">New Total Annual Revenue: $ 0</p>
+            <button id="exportButton" class="bg-otb-red hover:bg-red-700 text-white font-bold py-2 px-4 rounded-lg text-sm transition duration-150 shadow-md">
+                Export Results (PDF/Text)
+            </button>
+        </footer>
+
+    </div>
+
+    <script>
+        // Constant for monthly to annual conversion
+        const MONTHS_IN_YEAR = 12;
+
+        // Function to format numbers as currency (with thousands separator)
+        const formatCurrency = (value) => {
+            return new Intl.NumberFormat('en-US', {
+                style: 'currency',
+                currency: 'USD', // Changed from EUR to USD
+                minimumFractionDigits: 0,
+                maximumFractionDigits: 0
+            }).format(Math.round(value));
+        };
+
+        // Function to format small currency
+        const formatSmallCurrency = (value) => {
+            return new Intl.NumberFormat('en-US', {
+                style: 'currency',
+                currency: 'USD', // Changed from EUR to USD
+                minimumFractionDigits: 2,
+                maximumFractionDigits: 2
+            }).format(value);
+        };
+
+        // Function to format large integers (with thousands separator)
+        const formatLargeNumber = (value) => {
+            return new Intl.NumberFormat('en-US', {
+                minimumFractionDigits: 0,
+                maximumFractionDigits: 0
+            }).format(Math.round(value));
+        };
+
+        // Function to format numbers as percentage
+        const formatPercentage = (value) => {
+            return new Intl.NumberFormat('en-US', {
+                style: 'percent',
+                minimumFractionDigits: 2,
+                maximumFractionDigits: 2
+            }).format(value);
+        };
+
+        // Main calculation function
+        function calculateProfitability() {
+            // 1. FINANCIAL INPUTS
+            const annualRevenue = parseFloat(document.getElementById('annualRevenue').value) || 0;
+            const upliftPercentage = parseFloat(document.getElementById('upliftPercentage').value) || 0;
+            const typicalMargins = parseFloat(document.getElementById('typicalMargins').value) / 100 || 0;
+
+            // 2. OPERATIONAL INPUTS (VTO)
+            const vtoCalls = parseFloat(document.getElementById('vtoCalls').value) || 0;
+            const vtoCostPerCall = parseFloat(document.getElementById('vtoCostPerCall').value) || 0;
+
+            // 3. OPERATIONAL INPUTS (VEO 3)
+            const veoVideos = parseFloat(document.getElementById('veoVideos').value) || 0;
+            const veoCostPerSecond = parseFloat(document.getElementById('veoCostPerSecond').value) || 0;
+            const veoDuration = parseFloat(document.getElementById('veoDuration').value) || 0;
+            const veoEnabled = document.getElementById('toggleVeo3').checked;
+
+            // 4. OTHER COSTS
+            const otherRecurringCostsMonthly = parseFloat(document.getElementById('otherRecurringCostsMonthly').value) || 0;
+
+            // COST CALCULATIONS
+            const monthlyCostVTO = vtoCalls * vtoCostPerCall;
+            const monthlyCostVeo3 = veoEnabled ? (veoVideos * veoCostPerSecond * veoDuration) : 0;
+            
+            const annualCostVTO = monthlyCostVTO * MONTHS_IN_YEAR;
+            const annualCostVeo3 = monthlyCostVeo3 * MONTHS_IN_YEAR;
+            const annualOtherCosts = otherRecurringCostsMonthly * MONTHS_IN_YEAR;
+            
+            const totalAnnualCost = annualCostVTO + annualCostVeo3 + annualOtherCosts;
+            
+            // PROFITABILITY CALCULATIONS
+            const upliftFactor = upliftPercentage / 100;
+            const revenueUpliftValue = annualRevenue * upliftFactor;
+            const grossProfitFromUplift = revenueUpliftValue * typicalMargins;
+            const netProfit = grossProfitFromUplift - totalAnnualCost;
+
+            // ROI Calculation (Net Profit / Total Investment Cost)
+            let roi = 0;
+            if (totalAnnualCost > 0) {
+                roi = netProfit / totalAnnualCost;
+            }
+
+            // Break Even Calculation
+            let breakEvenUpliftPercent = 0;
+            if (annualRevenue > 0 && typicalMargins > 0) {
+                const requiredGrossUplift = totalAnnualCost / typicalMargins;
+                breakEvenUpliftPercent = requiredGrossUplift / annualRevenue;
+            }
+
+            const newTotalRevenue = annualRevenue + revenueUpliftValue;
+            
+            // 5. Update UI
+            
+            // Update Formatted Input Displays
+            document.getElementById('displayAnnualRevenue').textContent = formatCurrency(annualRevenue);
+            document.getElementById('displayUpliftPercentage').textContent = formatPercentage(upliftPercentage / 100);
+            document.getElementById('displayTypicalMargins').textContent = formatPercentage(typicalMargins);
+
+            document.getElementById('displayVtoCalls').textContent = formatLargeNumber(vtoCalls);
+            document.getElementById('displayVtoCostPerCall').textContent = formatSmallCurrency(vtoCostPerCall);
+            document.getElementById('displayVeoVideos').textContent = formatLargeNumber(veoVideos);
+            document.getElementById('displayVeoCostPerSecond').textContent = formatSmallCurrency(veoCostPerSecond);
+            document.getElementById('displayVeoDuration').textContent = `${veoDuration} sec`;
+            document.getElementById('displayOtherCosts').textContent = formatLargeNumber(otherRecurringCostsMonthly);
+
+            // Update Annual Cost Breakdowns
+            document.getElementById('annualVtoCost').textContent = formatCurrency(annualCostVTO);
+            document.getElementById('annualVeo3Cost').textContent = formatCurrency(annualCostVeo3);
+            document.getElementById('annualOtherCosts').textContent = formatCurrency(annualOtherCosts);
+            
+            // Update Result Outputs
+            document.getElementById('resultTotalCost').textContent = formatCurrency(totalAnnualCost);
+            document.getElementById('resultUplift').textContent = formatCurrency(revenueUpliftValue);
+            document.getElementById('resultROI').textContent = formatPercentage(roi);
+            document.getElementById('resultBreakEven').textContent = formatPercentage(breakEvenUpliftPercent);
+            document.getElementById('resultNewRevenue').textContent = `New Total Annual Revenue: ${formatCurrency(newTotalRevenue)}`;
+
+            // Style and value for Net Profit
+            const netProfitElement = document.getElementById('resultNetProfit');
+            netProfitElement.textContent = formatCurrency(netProfit);
+
+            if (netProfit >= 0) {
+                netProfitElement.classList.remove('text-red-600');
+                netProfitElement.classList.add('text-indigo-600');
+            } else {
+                netProfitElement.classList.remove('text-indigo-600');
+                netProfitElement.classList.add('text-red-600');
+            }
+
+            // Handle Veo 3 container style based on status
+            const container = document.getElementById('veo3-container');
+            if (veoEnabled) {
+                container.classList.remove('bg-gray-200');
+                container.classList.add('bg-purple-50/50');
+            } else {
+                container.classList.add('bg-gray-200');
+                container.classList.remove('bg-purple-50/50');
+            }
+        }
+
+        // Export Function
+        function exportResults() {
+            // This triggers the browser's print dialog, which allows "Save as PDF"
+            window.print();
+        }
+
+
+        // Initialize and add listeners
+        document.addEventListener('DOMContentLoaded', () => {
+            // Attach listeners to all number inputs
+            const inputs = document.querySelectorAll('input[type="number"]');
+            inputs.forEach(input => {
+                input.addEventListener('input', calculateProfitability);
+            });
+            
+            // Attach listener to the Veo 3 toggle
+            document.getElementById('toggleVeo3').addEventListener('change', calculateProfitability);
+
+            // Attach listener to the export button
+            document.getElementById('exportButton').addEventListener('click', exportResults);
+
+            // Run initial calculation with default values
+            calculateProfitability();
+        });
+    </script>
+</body>
+</html>
+
